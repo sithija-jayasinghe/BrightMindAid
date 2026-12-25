@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { MessageSquare, Upload, ThumbsUp, CheckCircle, Clock, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import DatabaseUnavailable from '../components/DatabaseUnavailable';
 import { useSEO } from '../lib/useSEO';
 
 export default function RequestBoard({ onUploadClick }) {
@@ -15,6 +16,7 @@ export default function RequestBoard({ onUploadClick }) {
         student_name: ''
     });
     const [submitting, setSubmitting] = useState(false);
+    const [loadFailed, setLoadFailed] = useState(false);
 
     useEffect(() => {
         fetchRequests();
@@ -29,8 +31,10 @@ export default function RequestBoard({ onUploadClick }) {
 
             if (error) throw error;
             setRequests(data || []);
+            setLoadFailed(false);
         } catch (error) {
             console.error('Error fetching requests:', error);
+            setLoadFailed(true);
         } finally {
             setLoading(false);
         }
@@ -103,6 +107,8 @@ export default function RequestBoard({ onUploadClick }) {
                 <div className="text-center py-16">
                     <p className="text-gray-500">Loading community requests...</p>
                 </div>
+            ) : loadFailed ? (
+                <DatabaseUnavailable onRetry={fetchRequests} />
             ) : requests.length === 0 ? (
                 <div className="text-center py-16 upload-area">
                     <p className="text-gray-500 text-lg">No requests yet. Be the first to ask!</p>

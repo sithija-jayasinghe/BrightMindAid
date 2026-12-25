@@ -7,7 +7,7 @@
 
 <!-- Homepage -->
 <url>
-  <loc>https://brightmindaid.site/</loc>
+  <loc>https://bright-mind-aid.web.app/</loc>
   <lastmod>2025-12-02</lastmod>
   <changefreq>daily</changefreq>
   <priority>1.0</priority>
@@ -15,7 +15,7 @@
 
 <!-- Browse Materials -->
 <url>
-  <loc>https://brightmindaid.site/browse</loc>
+  <loc>https://bright-mind-aid.web.app/browse</loc>
   <lastmod>2025-12-02</lastmod>
   <changefreq>daily</changefreq>
   <priority>0.9</priority>
@@ -23,7 +23,7 @@
 
 <!-- Request Board -->
 <url>
-  <loc>https://brightmindaid.site/requests</loc>
+  <loc>https://bright-mind-aid.web.app/requests</loc>
   <lastmod>2025-12-02</lastmod>
   <changefreq>daily</changefreq>
   <priority>0.8</priority>
@@ -31,7 +31,7 @@
 
 <!-- Video Tutorials -->
 <url>
-  <loc>https://brightmindaid.site/videos</loc>
+  <loc>https://bright-mind-aid.web.app/videos</loc>
   <lastmod>2025-12-02</lastmod>
   <changefreq>weekly</changefreq>
   <priority>0.8</priority>
@@ -39,7 +39,7 @@
 
 <!-- Study Planner -->
 <url>
-  <loc>https://brightmindaid.site/planner</loc>
+  <loc>https://bright-mind-aid.web.app/planner</loc>
   <lastmod>2025-12-02</lastmod>
   <changefreq>weekly</changefreq>
   <priority>0.7</priority>
@@ -47,7 +47,7 @@
 
 <!-- Revision Cards -->
 <url>
-  <loc>https://brightmindaid.site/revision</loc>
+  <loc>https://bright-mind-aid.web.app/revision</loc>
   <lastmod>2025-12-02</lastmod>
   <changefreq>weekly</changefreq>
   <priority>0.7</priority>
@@ -55,7 +55,7 @@
 
 <!-- Impact Dashboard -->
 <url>
-  <loc>https://brightmindaid.site/impact</loc>
+  <loc>https://bright-mind-aid.web.app/impact</loc>
   <lastmod>2025-12-02</lastmod>
   <changefreq>daily</changefreq>
   <priority>0.6</priority>
@@ -63,7 +63,7 @@
 
 <!-- Thank You Notes -->
 <url>
-  <loc>https://brightmindaid.site/thanks</loc>
+  <loc>https://bright-mind-aid.web.app/thanks</loc>
   <lastmod>2025-12-02</lastmod>
   <changefreq>weekly</changefreq>
   <priority>0.6</priority>

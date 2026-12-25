@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { BarChart3, Download, Users, BookOpen, TrendingUp, MapPin, Calendar, Award, Heart, Target, AlertCircle, Clock, Activity } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import DatabaseUnavailable from '../components/DatabaseUnavailable';
 import { useSEO } from '../lib/useSEO';
 import './ImpactDashboard.css';
 
@@ -19,6 +20,7 @@ export default function ImpactDashboard() {
     const [recentActivity, setRecentActivity] = useState([]);
     const [topContributors, setTopContributors] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [loadFailed, setLoadFailed] = useState(false);
     const [gapAnalysis, setGapAnalysis] = useState({ missing: [], low: [] });
 
     useEffect(() => {
@@ -28,6 +30,7 @@ export default function ImpactDashboard() {
 
     const fetchAllStats = async () => {
         setLoading(true);
+        setLoadFailed(false);
         try {
             // Fetch notes
             const { data: notes, error: notesError } = await supabase
@@ -97,6 +100,7 @@ export default function ImpactDashboard() {
 
         } catch (error) {
             console.error('Error fetching stats:', error);
+            setLoadFailed(true);
         } finally {
             setLoading(false);
         }
@@ -159,6 +163,14 @@ export default function ImpactDashboard() {
         return (
             <div className="container py-16 text-center">
                 <p className="text-gray-500">Loading impact data...</p>
+            </div>
+        );
+    }
+
+    if (loadFailed) {
+        return (
+            <div className="container py-16">
+                <DatabaseUnavailable onRetry={fetchAllStats} />
             </div>
         );
     }

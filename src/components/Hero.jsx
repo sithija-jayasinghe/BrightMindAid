@@ -11,6 +11,7 @@ export default function Hero({
     onSort,
     totalDownloads = 0,
     totalNotes = 0,
+    loadFailed = false,
     subjects = []
 }) {
     const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
@@ -279,12 +280,12 @@ export default function Hero({
 
                 <div className="hero-stats">
                     <div className="stat-item">
-                        <span className="stat-value">{totalDownloads.toLocaleString()}+</span>
+                        <span className="stat-value">{loadFailed ? '–' : `${totalDownloads.toLocaleString()}+`}</span>
                         <span className="stat-label">Downloads</span>
                     </div>
                     <div className="stat-divider"></div>
                     <div className="stat-item">
-                        <span className="stat-value">{totalNotes.toLocaleString()}</span>
+                        <span className="stat-value">{loadFailed ? '–' : totalNotes.toLocaleString()}</span>
                         <span className="stat-label">Materials</span>
                     </div>
                     <div className="stat-divider"></div>
