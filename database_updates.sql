@@ -32,22 +32,11 @@ ALTER TABLE notes
 ALTER COLUMN downloads SET DEFAULT 0;
 
 -- ============================================
--- 3. ADD POLICY FOR UPDATES (if not exists)
+-- 3. NOTE EDITS
 -- ============================================
 
--- Policy for Notes: Everyone can update (for download/view counts)
-DO $$ 
-BEGIN
-    IF NOT EXISTS (
-        SELECT 1 FROM pg_policies 
-        WHERE tablename = 'notes' 
-        AND policyname = 'Public Notes Update'
-    ) THEN
-        CREATE POLICY "Public Notes Update"
-        ON notes FOR UPDATE
-        USING (true);
-    END IF;
-END $$;
+-- Notes can't be edited by visitors. Downloads go through increment_download
+-- (create_increment_function.sql).
 
 -- ============================================
 -- 4. CREATE INDEX FOR BETTER PERFORMANCE

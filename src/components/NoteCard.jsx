@@ -48,21 +48,7 @@ export default function NoteCard({
                 // Use atomic increment to avoid race conditions
                 const { error } = await supabase.rpc('increment_download', { note_id: id });
                 
-                if (error) {
-                    // Fallback: fetch current value and update
-                    const { data: currentData } = await supabase
-                        .from('notes')
-                        .select('downloads')
-                        .eq('id', id)
-                        .single();
-                    
-                    if (currentData) {
-                        await supabase
-                            .from('notes')
-                            .update({ downloads: (currentData.downloads || 0) + 1 })
-                            .eq('id', id);
-                    }
-                }
+                if (error) throw error;
                 
                 // Notify parent to update total counts
                 if (onDownload) onDownload();
