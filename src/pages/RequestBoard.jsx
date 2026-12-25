@@ -40,20 +40,19 @@ export default function RequestBoard({ onUploadClick }) {
         }
     };
 
-    const handleUpvote = async (id, currentUpvotes) => {
-        setRequests(requests.map(req =>
-            req.id === id ? { ...req, upvotes: currentUpvotes + 1 } : req
+    const changeUpvotes = (id, amount) => {
+        setRequests(current => current.map(req =>
+            req.id === id ? { ...req, upvotes: (req.upvotes || 0) + amount } : req
         ));
+    };
 
-        try {
-            const { error } = await supabase
-                .from('requests')
-                .update({ upvotes: currentUpvotes + 1 })
-                .eq('id', id);
+    const handleUpvote = async (id) => {
+        changeUpvotes(id, 1);
 
-            if (error) throw error;
-        } catch (error) {
+        const { error } = await supabase.rpc('increment_upvote', { request_id: id });
+        if (error) {
             console.error('Error upvoting:', error);
+            changeUpvotes(id, -1);
         }
     };
 
@@ -151,7 +150,7 @@ export default function RequestBoard({ onUploadClick }) {
 
                             <div className="card-footer">
                                 <button
-                                    onClick={() => handleUpvote(req.id, req.upvotes)}
+                                    onClick={() => handleUpvote(req.id)}
                                     className="btn-icon"
                                     style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', width: 'auto' }}
                                 >
