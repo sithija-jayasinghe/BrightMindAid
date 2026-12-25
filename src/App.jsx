@@ -6,6 +6,7 @@ import Hero from './components/Hero';
 import NoteCard from './components/NoteCard';
 import UploadModal from './components/UploadModal';
 import { supabase } from './lib/supabase';
+import DatabaseUnavailable from './components/DatabaseUnavailable';
 import { useSEO } from './lib/useSEO';
 
 // Lazy load non-critical pages for better initial load performance
@@ -39,6 +40,7 @@ function Home() {
   const [totalDownloads, setTotalDownloads] = useState(0);
   const [totalNotes, setTotalNotes] = useState(0);
   const [showAll, setShowAll] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [subjects, setSubjects] = useState([]);
   const [viewMode, setViewMode] = useState('grid'); // 'grid' or 'list'
   const [gradeCounts, setGradeCounts] = useState({}); // For browse cards
@@ -203,11 +205,20 @@ function Home() {
 
       if (error) throw error;
       setNotes(data || []);
+      setLoadFailed(false);
     } catch (error) {
       console.error('Error fetching notes:', error);
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
+  };
+
+  const retry = () => {
+    fetchNotes();
+    fetchDownloads();
+    fetchSubjects();
+    fetchGradeCounts();
   };
 
   const hasActiveFilters = searchQuery || mediumFilter || gradeFilter || typeFilter || yearFilter || subjectFilter;
@@ -236,6 +247,7 @@ function Home() {
         onSort={setSortBy}
         totalDownloads={totalDownloads}
         totalNotes={totalNotes}
+        loadFailed={loadFailed}
         subjects={subjects}
       />
 
@@ -263,7 +275,7 @@ function Home() {
                 <h3>{item.grade}</h3>
                 <span className="grade-card-label">{item.label}</span>
                 <span className="grade-card-count">
-                  {gradeCounts[item.grade] || 0} materials
+                  {loadFailed ? 'Unavailable right now' : `${gradeCounts[item.grade] || 0} materials`}
                 </span>
               </div>
               <div className="grade-card-arrow">→</div>
@@ -337,6 +349,8 @@ function Home() {
               </div>
             ))}
           </div>
+        ) : loadFailed ? (
+          <DatabaseUnavailable onRetry={retry} />
         ) : notes.length === 0 ? (
           <div className="text-center py-16 upload-area">
             <p className="text-3xl mb-2">

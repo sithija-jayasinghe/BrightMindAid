@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ChevronLeft, BookOpen, FileText, GraduationCap, Folder, Download, Eye, Calendar, User, Search, Layers } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import DatabaseUnavailable from '../components/DatabaseUnavailable';
 import { useSEO } from '../lib/useSEO';
 import './Browse.css';
 
@@ -62,6 +63,7 @@ export default function Browse() {
     const [subjects, setSubjects] = useState([]);
     const [types, setTypes] = useState([]);
     const [materials, setMaterials] = useState([]);
+    const [loadFailed, setLoadFailed] = useState(false);
     const [loading, setLoading] = useState(true);
     
     // Search within current level
@@ -85,6 +87,7 @@ export default function Browse() {
     // Fetch grades with counts
     const fetchGrades = async () => {
         setLoading(true);
+        setLoadFailed(false);
         try {
             const { data, error } = await supabase
                 .from('notes')
@@ -112,6 +115,7 @@ export default function Browse() {
             setGrades(gradeArray);
         } catch (error) {
             console.error('Error fetching grades:', error);
+            setLoadFailed(true);
         } finally {
             setLoading(false);
         }
@@ -120,6 +124,7 @@ export default function Browse() {
     // Fetch subjects for selected grade
     const fetchSubjects = async (grade) => {
         setLoading(true);
+        setLoadFailed(false);
         try {
             const { data, error } = await supabase
                 .from('notes')
@@ -160,6 +165,7 @@ export default function Browse() {
             setSubjects(subjectArray);
         } catch (error) {
             console.error('Error fetching subjects:', error);
+            setLoadFailed(true);
         } finally {
             setLoading(false);
         }
@@ -168,6 +174,7 @@ export default function Browse() {
     // Fetch types for selected grade and subject
     const fetchTypes = async (grade, subject) => {
         setLoading(true);
+        setLoadFailed(false);
         try {
             // Fetch all notes for this grade, then filter by normalized subject
             const { data, error } = await supabase
@@ -200,6 +207,7 @@ export default function Browse() {
             setTypes(typeArray);
         } catch (error) {
             console.error('Error fetching types:', error);
+            setLoadFailed(true);
         } finally {
             setLoading(false);
         }
@@ -208,6 +216,7 @@ export default function Browse() {
     // Fetch materials for selected grade, subject, and type
     const fetchMaterials = async (grade, subject, type) => {
         setLoading(true);
+        setLoadFailed(false);
         try {
             // Fetch all notes for this grade and type, then filter by normalized subject
             const { data, error } = await supabase
@@ -228,9 +237,17 @@ export default function Browse() {
             setMaterials(filteredData || []);
         } catch (error) {
             console.error('Error fetching materials:', error);
+            setLoadFailed(true);
         } finally {
             setLoading(false);
         }
+    };
+
+    const retry = () => {
+        if (currentLevel === 'grades') fetchGrades();
+        if (currentLevel === 'subjects') fetchSubjects(selectedGrade);
+        if (currentLevel === 'types') fetchTypes(selectedGrade, selectedSubject);
+        if (currentLevel === 'materials') fetchMaterials(selectedGrade, selectedSubject, selectedType);
     };
 
     // Navigation handlers
@@ -369,6 +386,8 @@ export default function Browse() {
                         <div className="loader-spinner-small"></div>
                         <p>Loading...</p>
                     </div>
+                ) : loadFailed ? (
+                    <DatabaseUnavailable onRetry={retry} />
                 ) : (
                     <>
                         {/* Grades Level */}
