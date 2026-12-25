@@ -291,18 +291,18 @@ export default function Browse() {
 
     // Download handler
     const handleDownload = async (material) => {
-        // Increment download count
-        try {
-            await supabase
-                .from('notes')
-                .update({ downloads: (material.downloads || 0) + 1 })
-                .eq('id', material.id);
-        } catch (error) {
+        // Open the file first: browsers can block a new tab that opens after waiting
+        window.open(material.file_url, '_blank');
+
+        const { error } = await supabase.rpc('increment_download', { note_id: material.id });
+        if (error) {
             console.error('Error updating downloads:', error);
+            return;
         }
 
-        // Open file
-        window.open(material.file_url, '_blank');
+        setMaterials(current => current.map(item =>
+            item.id === material.id ? { ...item, downloads: (item.downloads || 0) + 1 } : item
+        ));
     };
 
     // Get breadcrumb
