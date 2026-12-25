@@ -1,0 +1,33 @@
+name: Keep the database active
+
+# Supabase pauses free projects that go unused. This reads one row twice a week.
+on:
+  schedule:
+    - cron: '23 4 * * 1,4'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/keep-database-active.yml
+
+permissions:
+  contents: read
+
+jobs:
+  read_one_row:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read one row
+        run: |
+          set -euo pipefail
+          # The public key the site already uses
+          url=$(sed -nE 's/^VITE_SUPABASE_URL=//p' .env | tr -d "\"' \r")
+          key=$(sed -nE 's/^VITE_SUPABASE_ANON_KEY=//p' .env | tr -d "\"' \r")
+          rows=$(curl --fail --silent --show-error --max-time 30 --retry 3 --retry-all-errors \
+            -H "apikey: $key" "$url/rest/v1/notes?select=id&limit=1" | jq length)
+          if [ "$rows" -ne 1 ]; then
+            echo "::error::The database answered, but returned no rows."
+            exit 1
+          fi
+          echo "The database is active."
