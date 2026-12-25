@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Heart, Send, MessageCircle, User, Calendar, ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import DatabaseUnavailable from '../components/DatabaseUnavailable';
 import { useSEO } from '../lib/useSEO';
 
 export default function ThankYouNotes() {
@@ -15,6 +16,7 @@ export default function ThankYouNotes() {
         isAnonymous: false
     });
     const [submitting, setSubmitting] = useState(false);
+    const [loadFailed, setLoadFailed] = useState(false);
     const [contributors, setContributors] = useState([]);
     const [filter, setFilter] = useState('all');
 
@@ -27,22 +29,17 @@ export default function ThankYouNotes() {
     const fetchThankYouNotes = async () => {
         setLoading(true);
         try {
-            // Try to fetch from thank_you_notes table if it exists
             const { data, error } = await supabase
                 .from('thank_you_notes')
                 .select('*')
                 .order('created_at', { ascending: false });
 
-            if (error) {
-                console.log('Thank you notes table may not exist yet');
-                // Use sample data for demonstration
-                setNotes(sampleNotes);
-            } else {
-                setNotes(data || []);
-            }
+            if (error) throw error;
+            setNotes(data || []);
+            setLoadFailed(false);
         } catch (err) {
-            console.error('Error:', err);
-            setNotes(sampleNotes);
+            console.error('Error fetching thank you notes:', err);
+            setLoadFailed(true);
         } finally {
             setLoading(false);
         }
@@ -75,25 +72,19 @@ export default function ThankYouNotes() {
                 created_at: new Date().toISOString()
             };
 
-            // Try to insert into database
             const { error } = await supabase
                 .from('thank_you_notes')
                 .insert([noteData]);
 
-            if (error) {
-                console.log('Could not save to database, adding to local state');
-                // Add to local state for demonstration
-                setNotes(prev => [{ id: Date.now(), ...noteData }, ...prev]);
-            } else {
-                fetchThankYouNotes();
-            }
+            if (error) throw error;
+            fetchThankYouNotes();
 
             setFormData({ studentName: '', message: '', contributorName: '', isAnonymous: false });
             setShowForm(false);
             alert('Thank you note sent! 💝');
         } catch (err) {
-            console.error('Error:', err);
-            alert('Your message has been recorded! 💝');
+            console.error('Error sending thank you note:', err);
+            alert('Your note could not be sent. Please try again later.');
         } finally {
             setSubmitting(false);
         }
@@ -115,38 +106,6 @@ export default function ThankYouNotes() {
     const filteredNotes = filter === 'all' 
         ? notes 
         : notes.filter(n => n.contributor_name === filter);
-
-    // Sample notes for demonstration
-    const sampleNotes = [
-        {
-            id: 1,
-            student_name: 'Kasun from Ratnapura',
-            message: 'I lost all my A/L notes in the floods. Thanks to the contributors here, I found everything I needed for my Chemistry exam. You saved my future! 🙏',
-            contributor_name: 'All Contributors',
-            created_at: new Date(Date.now() - 86400000 * 2).toISOString()
-        },
-        {
-            id: 2,
-            student_name: 'Nethmi',
-            message: 'The maths formulas revision cards helped me so much! I passed my O/L with flying colors. Thank you from the bottom of my heart ❤️',
-            contributor_name: 'Anonymous',
-            created_at: new Date(Date.now() - 86400000 * 5).toISOString()
-        },
-        {
-            id: 3,
-            student_name: 'Anonymous Student',
-            message: 'My family lost everything in the landslide. Getting access to these study materials means I can still continue my education. God bless you all!',
-            contributor_name: 'All Contributors',
-            created_at: new Date(Date.now() - 86400000 * 10).toISOString()
-        },
-        {
-            id: 4,
-            student_name: 'Sahan from Kegalle',
-            message: 'The physics past papers were exactly what I needed! Thank you for uploading them. I scored 78 marks! 🎉',
-            contributor_name: 'Anonymous',
-            created_at: new Date(Date.now() - 86400000 * 15).toISOString()
-        }
-    ];
 
     return (
         <div className="container py-8">
@@ -267,9 +226,11 @@ export default function ThankYouNotes() {
                 <div className="text-center py-8">
                     <p className="text-gray-500">Loading messages...</p>
                 </div>
+            ) : loadFailed ? (
+                <DatabaseUnavailable onRetry={fetchThankYouNotes} />
             ) : (
                 <div className="thank-you-grid">
-                    {(filteredNotes.length > 0 ? filteredNotes : sampleNotes).map((note, idx) => (
+                    {filteredNotes.map((note, idx) => (
                         <div key={note.id} className={`thank-you-card color-${idx % 5}`}>
                             <div className="card-header">
                                 <div className="avatar">
@@ -300,7 +261,7 @@ export default function ThankYouNotes() {
             )}
 
             {/* Empty State */}
-            {!loading && filteredNotes.length === 0 && sampleNotes.length === 0 && (
+            {!loading && !loadFailed && filteredNotes.length === 0 && (
                 <div className="empty-state">
                     <Heart size={48} className="text-gray-300" />
                     <h3>No Thank You Notes Yet</h3>
