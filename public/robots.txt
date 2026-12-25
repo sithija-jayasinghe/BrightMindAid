@@ -1,11 +1,11 @@
 # robots.txt for BrightMindAid
-# https://brightmindaid.site
+# https://bright-mind-aid.web.app
 
 User-agent: *
 Allow: /
 
 # Sitemap location
-Sitemap: https://brightmindaid.site/sitemap.xml
+Sitemap: https://bright-mind-aid.web.app/sitemap.xml
 
 # Crawl-delay (optional, be polite to crawlers)
 Crawl-delay: 1
