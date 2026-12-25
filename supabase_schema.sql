@@ -55,10 +55,7 @@ create policy "Public Requests Insert"
   on requests for insert
   with check ( true );
 
--- Policy for Requests: Everyone can update (upvote/fulfill)
-create policy "Public Requests Update"
-  on requests for update
-  using ( true );
+-- Requests can't be edited by visitors. Upvotes go through increment_upvote (request_upvotes.sql).
 
 -- Storage Bucket Setup (You need to create a bucket named 'study-materials' in the dashboard)
 -- This SQL just sets the policy if the bucket exists.
