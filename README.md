@@ -10,7 +10,7 @@
 [![Supabase](https://img.shields.io/badge/Supabase-181818?style=for-the-badge&logo=supabase&logoColor=3ECF8E)](https://supabase.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
 
-[Live Demo](https://sithija-jayasinghe.github.io/BrightMindAid) · [Report Bug](https://github.com/sithija-jayasinghe/BrightMindAid/issues) · [Request Feature](https://github.com/sithija-jayasinghe/BrightMindAid/issues)
+[Live Demo](https://bright-mind-aid.web.app) · [Report Bug](https://github.com/sithija-jayasinghe/BrightMindAid/issues) · [Request Feature](https://github.com/sithija-jayasinghe/BrightMindAid/issues)
 
 </div>
 
